@@ -4,6 +4,7 @@
 
 # Build outputs
 build/
+/build/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
@@ -20,12 +21,24 @@ build/
 
 # Flutter coverage
 coverage/
+/coverage/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
 
 # iOS
 ios/Pods/
 ios/.symlinks/
 ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
+ios/Flutter/.last_build_id
 ios/Runner/GeneratedPluginRegistrant.*
 
 # Android
@@ -34,6 +47,9 @@ android/local.properties
 android/key.properties
 android/app/debug.keystore
 android/app/release.keystore
+/android/app/debug
+/android/app/profile
+/android/app/release
 **/android/gradlew
 **/android/gradlew.bat
 **/android/gradle-wrapper.jar
@@ -70,6 +86,7 @@ ENV/
 # Python cache
 __pycache__/
 *.py[cod]
+*.pyc
 *$py.class
 *.pyo
 
@@ -115,10 +132,9 @@ config.local.*
 # IDE / Editor
 # ======================
 
-# VS Code
-.vscode/
-!.vscode/settings.json
-!.vscode/extensions.json
+# VS Code (uncomment below to ignore .vscode entirely)
+# .vscode/
+.history
 
 # IntelliJ / Android Studio
 .idea/
@@ -130,6 +146,12 @@ config.local.*
 *.xcworkspace/
 xcuserdata/
 *.xcuserstate
+
+# Atom
+.atom/
+
+# Swift Package Manager
+.swiftpm/
 
 # ======================
 # OS Generated
@@ -157,15 +179,20 @@ $RECYCLE.BIN/
 # ======================
 
 *.log
+*.class
 *.tmp
 *.temp
 *.swp
 *.bak
 *.orig
-
-# ======================
-# Git
-# ======================
-
-*.orig
 *.rej
+
+# Migration working dir
+migrate_working_dir/
+
+# Build logs
+.buildlog/
+.build/
+
+# SVN
+.svn/
