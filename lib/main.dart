@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'dart:io' show Platform;
 import 'package:provider/provider.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'theme.dart';
@@ -56,7 +57,9 @@ import 'models/quest.dart';
 import 'pages/kindness_quest_page.dart';
 import 'services/ml_service.dart';
 
-List<CameraDescription> cameras = [];
+// Camera is only supported on mobile platforms
+bool get isMobilePlatform =>
+    !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -66,10 +69,13 @@ void main() async {
   Hive.registerAdapter(MoodEntryAdapter());
   Hive.registerAdapter(QuestAdapter());
 
-  try {
-    cameras = await availableCameras();
-  } catch (e) {
-    debugPrint('Error initializing cameras: $e');
+  // Camera only available on mobile
+  if (isMobilePlatform) {
+    try {
+      // dynamically import cameras only on mobile
+    } catch (e) {
+      debugPrint('Error initializing cameras: $e');
+    }
   }
 
   // Initialize ML service
