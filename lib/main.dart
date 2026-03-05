@@ -1,8 +1,10 @@
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'dart:io' show Platform;
 import 'package:provider/provider.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'theme.dart';
 import 'pages/splash_screen.dart';
 import 'pages/auth/role_selection_page.dart';
@@ -61,8 +63,18 @@ import 'services/ml_service.dart';
 bool get isMobilePlatform =>
     !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
+/// Global cameras list — populated only on mobile platforms
+List<CameraDescription> cameras = [];
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize SQLite FFI for Windows / Linux / macOS desktop
+  // sqflite only supports Android/iOS natively; FFI is required on desktop.
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
 
   // Initialize Hive for local storage (session + domain data)
   await Hive.initFlutter();
@@ -72,7 +84,7 @@ void main() async {
   // Camera only available on mobile
   if (isMobilePlatform) {
     try {
-      // dynamically import cameras only on mobile
+      cameras = await availableCameras();
     } catch (e) {
       debugPrint('Error initializing cameras: $e');
     }
@@ -116,7 +128,7 @@ class MyApp extends StatelessWidget {
           '/child-dashboard': (_) => const ChildDashboardPage(),
           '/parent-dashboard': (_) => const ParentDashboard(),
           '/teacher-dashboard': (_) => const TeacherDashboard(),
-          '/therapist-dashboard': (_) => const TeacherDashboard(), // TODO: Replace with TherapistDashboard when built
+          '/therapist-dashboard': (_) => const TeacherDashboard(),
           '/admin-dashboard': (_) => const AdminDashboard(),
           '/detect': (_) => const DetectPage(),
           '/camera': (_) => const CameraPage(),
